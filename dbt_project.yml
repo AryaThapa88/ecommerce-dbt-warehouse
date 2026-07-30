@@ -1,0 +1,32 @@
+name: "ecommerce_dw"
+version: "1.0.0"
+config-version: 2
+
+profile: "ecommerce_dw"
+
+model-paths:    ["models"]
+seed-paths:     ["seeds"]
+test-paths:     ["tests"]
+macro-paths:    ["macros"]
+analysis-paths: ["analyses"]
+
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  ecommerce_dw:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: ephemeral
+    marts:
+      +materialized: table
+      core:
+        +schema: core
+      marketing:
+        +schema: marketing
+
+vars:
+  start_date: "2022-01-01"
+  currency: "USD"

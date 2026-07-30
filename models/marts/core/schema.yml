@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: fact_orders
+    description: >
+      Grain: one row per order. Central fact table for all order-level reporting.
+      Incrementally loaded — only processes orders updated since the last run.
+    columns:
+      - name: order_key
+        description: Surrogate key (SHA-256 hash of order_id).
+        tests: [unique, not_null]
+      - name: order_id
+        tests: [unique, not_null]
+      - name: net_revenue
+        tests:
+          - dbt_utils.accepted_range: {min_value: 0}
+      - name: status
+        tests:
+          - accepted_values:
+              values: [placed, confirmed, shipped, delivered, cancelled, refunded]
+
+  - name: dim_customers
+    description: Customer dimension with SCD Type 1 and lifetime order metrics.
+    columns:
+      - name: customer_key
+        tests: [unique, not_null]
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: email
+        tests: [not_null]
+      - name: customer_segment
+        tests:
+          - accepted_values:
+              values: [champion, loyal, potential, new, no_orders]
+
+  - name: dim_products
+    description: Product dimension with aggregated sales statistics.
+    columns:
+      - name: product_key
+        tests: [unique, not_null]
+      - name: product_id
+        tests: [unique, not_null]

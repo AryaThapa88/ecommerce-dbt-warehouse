@@ -1,0 +1,54 @@
+version: 2
+
+sources:
+  - name: raw_ecommerce
+    description: Raw e-commerce data loaded from the operational DB via Fivetran/Airbyte.
+    database: "{{ env_var('RAW_DATABASE', 'raw') }}"
+    schema: ecommerce
+    freshness:
+      warn_after:  {count: 12, period: hour}
+      error_after: {count: 24, period: hour}
+
+    tables:
+      - name: orders
+        loaded_at_field: updated_at
+        columns:
+          - name: order_id
+            tests: [unique, not_null]
+          - name: customer_id
+            tests: [not_null]
+          - name: status
+            tests:
+              - accepted_values:
+                  values: [placed, confirmed, shipped, delivered, cancelled, refunded]
+          - name: created_at
+            tests: [not_null]
+
+      - name: order_items
+        columns:
+          - name: order_item_id
+            tests: [unique, not_null]
+          - name: order_id
+            tests:
+              - not_null
+              - relationships:
+                  to: source('raw_ecommerce','orders')
+                  field: order_id
+          - name: quantity
+            tests:
+              - not_null
+              - dbt_utils.accepted_range: {min_value: 1}
+          - name: unit_price
+            tests:
+              - not_null
+              - dbt_utils.accepted_range: {min_value: 0}
+
+      - name: customers
+        columns:
+          - name: customer_id
+            tests: [unique, not_null]
+
+      - name: products
+        columns:
+          - name: product_id
+            tests: [unique, not_null]

@@ -1,0 +1,34 @@
+# Copy this to ~/.dbt/profiles.yml and fill in your connection details.
+# Supports BigQuery, Redshift, and Snowflake — uncomment the one you use.
+
+ecommerce_dw:
+  target: dev
+
+  outputs:
+    dev:
+      # ── BigQuery ──────────────────────────────────────────────────────────
+      type: bigquery
+      method: oauth
+      project: your-gcp-project-id
+      dataset: ecommerce_dev
+      threads: 4
+      timeout_seconds: 300
+
+      # ── Redshift (comment out BigQuery above and uncomment below) ─────────
+      # type: redshift
+      # host: your-cluster.redshift.amazonaws.com
+      # port: 5439
+      # user: "{{ env_var('DBT_USER') }}"
+      # password: "{{ env_var('DBT_PASSWORD') }}"
+      # dbname: analytics
+      # schema: ecommerce_dev
+      # threads: 4
+
+    prod:
+      type: bigquery
+      method: service-account
+      project: your-gcp-project-id
+      dataset: ecommerce_prod
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+      threads: 8
+      timeout_seconds: 600

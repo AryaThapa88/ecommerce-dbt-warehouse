@@ -1,0 +1,11 @@
+country_code,country_name,region,is_eu
+us,United States,North America,false
+gb,United Kingdom,Europe,false
+de,Germany,Europe,true
+fr,France,Europe,true
+ca,Canada,North America,false
+au,Australia,Asia Pacific,false
+jp,Japan,Asia Pacific,false
+br,Brazil,Latin America,false
+in,India,Asia Pacific,false
+mx,Mexico,Latin America,false
